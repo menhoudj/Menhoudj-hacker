@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>menhoudj — the ethical hacker</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    :root{
+      --bg:#03040a;
+      --panel:#071019;
+      --neon:#00ff99;
+      --neon-2:#6cf0ff;
+      --accent:#ff3cf0;
+      --muted:#9dbfb3;
+      --glass: rgba(255,255,255,0.03);
+      --radius:18px;
+      --shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(8,12,20,0.6), transparent),
+                  radial-gradient(900px 500px at 90% 80%, rgba(6,8,12,0.55), transparent),
+                  var(--bg);
+      color: #e6fff6;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+      line-height:1.4;
+    }
+
+    /* Layout */
+    .wrap{max-width:1200px;margin:0 auto;padding:28px 28px 120px 28px;position:relative;z-index:2}
+    header.site-header{
+      position:fixed;left:0;right:0;top:12px;z-index:999;
+      padding:12px 28px;
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      backdrop-filter: blur(8px);
+    }
+    .brand{
+      display:flex;align-items:center;gap:14px;
+      font-family:"Orbitron",sans-serif;color:var(--neon);
+      text-transform:uppercase;letter-spacing:1px;font-weight:800;
+      text-shadow: 0 0 14px rgba(0,255,153,0.09);
+    }
+    .brand .logo{
+      width:52px;height:52px;border-radius:12px;display:grid;place-items:center;
+      background: linear-gradient(135deg, rgba(0,255,153,0.12), rgba(108,240,255,0.06));
+      box-shadow: 0 6px 20px rgba(0,255,153,0.06), inset 0 -8px 30px rgba(0,255,153,0.02);
+      border:1px solid rgba(0,255,153,0.08);
+      color:var(--neon);
+      font-size:20px;
+    }
+
+    nav.top-nav{display:flex;gap:10px;align-items:center}
+    nav.top-nav a{
+      color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:600;
+      transition:all .28s; font-size:14px;
+    }
+    nav.top-nav a:hover{ color:var(--neon); transform:translateY(-3px); box-shadow: 0 6px 20px rgba(0,255,153,0.06) }
+
+    /* Hero */
+    .hero{
+      min-height:100vh;display:flex;align-items:center;gap:30px;padding-top:88px;
+      position:relative;overflow:visible;
+    }
+    .hero-left{flex:1;max-width:720px}
+    .eyebrow{
+      display:inline-block;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg, rgba(0,255,153,0.06), rgba(108,240,255,0.03));
+      color:var(--neon);font-weight:700;font-family:Orbitron;font-size:12px;margin-bottom:12px;
+      border:1px solid rgba(0,255,153,0.06)
+    }
+    h1{
+      font-family: "Orbitron"; font-size:clamp(28px,5.2vw,64px); line-height:1.02;
+      margin:12px 0;color:linear-gradient(#fff,#fff);
+      letter-spacing:0.5px;
+    }
+    h1 .neon{
+      background:linear-gradient(90deg,var(--neon),var(--neon-2));-webkit-background-clip:text;background-clip:text;color:transparent;
+      text-shadow: 0 0 18px rgba(0,255,153,0.18);
+    }
+    p.lead{color:var(--muted);font-size:16px;max-width:60ch;margin:12px 0 20px}
+
+    /* CTA Buttons */
+    .ctas{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{
+      --pad:14px 22px;
+      display:inline-grid;place-items:center;padding:var(--pad);
+      border-radius:999px;border:1px solid rgba(255,255,255,0.04);
+      text-decoration:none;font-weight:700;font-family:Orbitron;color:var(--neon);
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 24px rgba(0,255,153,0.05);
+      position:relative;overflow:hidden;transition:all .28s;
+    }
+    .btn .glitch{
+      position:absolute;inset:0;mix-blend-mode:screen;opacity:.25;pointer-events:none;
+      background:linear-gradient(90deg, rgba(108,240,255,0.06), rgba(255,60,240,0.03));
+      transform:skewX(-12deg) translateX(-100%);transition:transform .8s cubic-bezier(.2,.9,.2,1)
+    }
+    .btn:hover .glitch{transform:skewX(-12deg) translateX(0)}
+    .btn--primary{
+      border:1px solid rgba(0,255,153,0.14);
+      background:linear-gradient(90deg, rgba(0,255,153,0.02), rgba(108,240,255,0.01));
+      color: #00110a;
+      padding:12px 26px;
+    }
+    .btn--primary:before{
+      content:"";position:absolute;inset:0;border-radius:999px;mix-blend-mode:screen;
+      background:linear-gradient(90deg,var(--neon),var(--neon-2));opacity:0.06;pointer-events:none;
+    }
+
+    /* 3D stage (right) */
+    .hero-right{flex:0 0 420px; display:flex;align-items:center;justify-content:center;position:relative}
+    .stage{
+      width:340px;height:340px;border-radius:22px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));
+      box-shadow: var(--shadow);border:1px solid rgba(255,255,255,0.03);display:grid;place-items:center;position:relative;overflow:visible;
+      transform-style:preserve-3d; perspective:1400px;
+    }
+
+    /* CSS 3D cube */
+    .cube3d{width:220px;height:220px;position:relative;transform-style:preserve-3d;animation:spinCube 18s linear infinite}
+    .cube-face{position:absolute;width:100%;height:100%;display:grid;place-items:center;border-radius:12px;font-size:34px;color:#000;font-weight:800}
+    .cube-face.face1{transform:translateZ(110px);background:linear-gradient(180deg,var(--neon) 0%, rgba(255,255,255,0.02) 80%)}
+    .cube-face.face2{transform:rotateY(90deg) translateZ(110px);background:linear-gradient(180deg,var(--neon-2) 0%, rgba(255,255,255,0.02) 80%)}
+    .cube-face.face3{transform:rotateY(180deg) translateZ(110px);background:linear-gradient(180deg,var(--accent) 0%, rgba(255,255,255,0.02) 80%)}
+    .cube-face.face4{transform:rotateY(-90deg) translateZ(110px);background:linear-gradient(180deg,var(--neon) 0%, rgba(255,255,255,0.02) 80%)}
+    .cube-face.face5{transform:rotateX(90deg) translateZ(110px);background:linear-gradient(180deg,var(--neon-2) 0%, rgba(255,255,255,0.02) 80%)}
+    .cube-face.face6{transform:rotateX(-90deg) translateZ(110px);background:linear-gradient(180deg,var(--accent) 0%, rgba(255,255,255,0.02) 80%)}
+    .cube-shadow{position:absolute;left:50%;bottom:-32px;transform:translateX(-50%);width:180px;height:46px;border-radius:50%;filter:blur(20px);opacity:.25;background:linear-gradient(90deg, rgba(0,0,0,0.4), rgba(0,0,0,0.7))}
+    @keyframes spinCube{ from{transform:rotateX(-12deg) rotateY(0deg)} to{transform:rotateX(-12deg) rotateY(360deg)} }
+
+    /* Social dock */
+    .social-dock{position:fixed;right:22px;bottom:22px;display:flex;flex-direction:column;gap:10px;z-index:999}
+    .social-btn{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.12));border:1px solid rgba(255,255,255,0.03);box-shadow: 0 10px 30px rgba(0,0,0,0.6);color:var(--neon);text-decoration:none;font-size:18px;transition:all .26s}
+    .social-btn:hover{transform:translateY(-6px) scale(1.04);box-shadow: 0 18px 50px rgba(0,255,153,0.06)}
+    .social-btn .label{position:absolute;right:70px;background:rgba(0,0,0,0.6);padding:8px 12px;border-radius:8px;color:var(--muted);font-weight:700;border:1px solid rgba(255,255,255,0.02);transform:translateX(6px);opacity:0;transition:all .18s}
+
+    .social-btn:hover .label{opacity:1;transform:translateX(0)}
+
+    /* Sections */
+    section.page{padding:80px 24px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:start}
+    .col-6{grid-column:span 6}
+    .col-4{grid-column:span 4}
+    .card{background:var(--panel);border-radius:14px;padding:20px;border:1px solid rgba(255,255,255,0.03);box-shadow: 0 16px 40px rgba(2,6,10,0.6)}
+
+    /* Skills */
+    .skill{margin:12px 0}
+    .skill .meta{display:flex;justify-content:space-between;font-weight:700;color:var(--muted);font-size:14px}
+    .bar{height:12px;background:rgba(255,255,255,0.03);border-radius:999px;margin-top:8px;overflow:hidden}
+    .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--neon-2));box-shadow: 0 8px 22px rgba(0,255,153,0.06);transition:width 1.2s cubic-bezier(.2,.9,.2,1)}
+
+    /* About */
+    .about p{color:var(--muted);line-height:1.6}
+
+    /* Contact */
+    .contact form input,.contact form textarea{
+      width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--neon);margin-top:10px;
+      outline:none;font-family:inherit
+    }
+    .contact form button{
+      margin-top:12px;padding:12px 20px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--neon),var(--neon-2));
+      color:#00110a;font-weight:800;cursor:pointer;font-family:Orbitron
+    }
+
+    /* Footer */
+    footer{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
+
+    /* Responsive */
+    @media (max-width:1000px){ .col-6{grid-column:span 12} .hero-right{display:none} .wrap{padding:18px} header.site-header{padding:12px 18px} }
+    @media (max-width:560px){
+      .brand{font-size:14px}
+      .ctas{gap:8px}
+      .stage{width:260px;height:260px}
+    }
+
+    /* Reveal animations */
+    .reveal{opacity:0;transform:translateY(18px);transition:all .9s cubic-bezier(.2,.9,.2,1)}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+    /* small helper */
+    .muted{color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+
+  <!-- Particle/Matrix Canvas background -->
+  <canvas id="bgCanvas" style="position:fixed;inset:0;z-index:0"></canvas>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">M</div>
+          <div>
+            <div style="font-size:13px;color:var(--muted);font-weight:700">menhoudj</div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.06);text-transform:uppercase">the ethical hacker</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+        <a class="btn" href="#contact" style="--pad:10px 14px;font-size:13px">Get in touch<div class="glitch" aria-hidden="true"></div></a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="wrap" id="mainWrap" style="padding-top:120px">
+
+    <!-- HERO -->
+    <section id="home" class="hero" aria-label="Hero">
+      <div class="hero-left reveal">
+        <div class="eyebrow">menhoudj • the ethical hacker</div>
+        <h1>
+          <span style="display:block">I build secure systems —</span>
+          <span class="neon" style="display:block">and break them to make them stronger.</span>
+        </h1>
+        <p class="lead">Crafting resilient infrastructures, performing stealthy penetration tests, and sharing knowledge. I combine deep technical skill with ethical responsibility.</p>
+
+        <div class="ctas" style="margin-top:16px">
+          <a class="btn btn--primary" href="#contact">Hire Me<div class="glitch"></div></a>
+          <a class="btn" href="#skills">My Skills<div class="glitch"></div></a>
+          <a class="btn" id="toggleTheme" href="javascript:void(0)">Toggle FX<div class="glitch"></div></a>
+        </div>
+
+        <div style="margin-top:22px" class="muted">
+          <span style="display:inline-block;margin-right:12px">• OS: Parrot / Kali friendly</span>
+          <span style="display:inline-block;margin-right:12px">• Toolset: Python, JS, Reverse, Forensics</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="stage card reveal" style="width:360px;height:360px">
+          <div class="cube3d" id="cube">
+            <div class="cube-face face1"><i class="fa-solid fa-user-secret" style="color:rgba(0,0,0,0.08);font-size:46px"></i></div>
+            <div class="cube-face face2"><i class="fa-solid fa-code" style="color:rgba(0,0,0,0.08);font-size:46px"></i></div>
+            <div class="cube-face face3"><i class="fa-solid fa-shield-halved" style="color:rgba(0,0,0,0.08);font-size:46px"></i></div>
+            <div class="cube-face face4"><i class="fa-solid fa-bug" style="color:rgba(0,0,0,0.08);font-size:46px"></i></div>
+            <div class="cube-face face5"><i class="fa-solid fa-terminal" style="color:rgba(0,0,0,0.08);font-size:46px"></i></div>
+            <div class="cube-face face6"><i class="fa-solid fa-globe" style="color:rgba(0,0,0,0.08);font-size:46px"></i></div>
+          </div>
+          <div class="cube-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="page">
+      <div class="grid">
+        <div class="col-6 reveal">
+          <div class="card about">
+            <h2 style="font-family:Orbitron;color:var(--neon);margin-bottom:12px">About</h2>
+            <p>I'm <strong>menhoudj</strong>, an ethical hacker and security researcher. I perform deep-dive security assessments, firmware & binary reverse engineering, and advanced network offense/defense. My approach is collaborative — I help organizations find their blind spots and build better, safer systems.</p>
+            <p style="margin-top:10px" class="muted">I believe in transparency, safe disclosure, and teaching defenders how to think like attackers.</p>
+          </div>
+        </div>
+
+        <div class="col-6 reveal">
+          <div class="card">
+            <h2 style="font-family:Orbitron;color:var(--neon);margin-bottom:12px">Quick Facts</h2>
+            <ul style="list-style:none;padding-left:0;color:var(--muted)">
+              <li>• Specialties: Infrastructure, AppSec, Reverse Engineering</li>
+              <li>• Certifications: OSCP / eJPT (example)</li>
+              <li>• Languages: Python, JavaScript, Bash, C</li>
+              <li>• Availability: Freelance / Consultancy</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="page">
+      <div class="grid">
+        <div class="col-6 reveal">
+          <div class="card">
+            <h2 style="font-family:Orbitron;color:var(--neon);margin-bottom:12px">Skills</h2>
+
+            <div class="skill">
+              <div class="meta"><div>Network Security</div><div>95%</div></div>
+              <div class="bar"><i data-p="95"></i></div>
+            </div>
+
+            <div class="skill">
+              <div class="meta"><div>Penetration Testing</div><div>92%</div></div>
+              <div class="bar"><i data-p="92"></i></div>
+            </div>
+
+            <div class="skill">
+              <div class="meta"><div>Reverse Engineering</div><div>88%</div></div>
+              <div class="bar"><i data-p="88"></i></div>
+            </div>
+
+            <div class="skill">
+              <div class="meta"><div>Automation & Scripting</div><div>94%</div></div>
+              <div class="bar"><i data-p="94"></i></div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="col-6 reveal">
+          <div class="card">
+            <h2 style="font-family:Orbitron;color:var(--neon);margin-bottom:12px">Toolbox</h2>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span class="muted" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.01)">nmap</span>
+              <span class="muted" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.01)">metasploit</span>
+              <span class="muted" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.01)">radare2</span>
+              <span class="muted" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.01)">gdb</span>
+              <span class="muted" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.01)">burpsuite</span>
+              <span class="muted" style="padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.01)">wireshark</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="page">
+      <div class="grid">
+        <div class="col-6 reveal">
+          <div class="card contact">
+            <h2 style="font-family:Orbitron;color:var(--neon);margin-bottom:12px">Contact</h2>
+            <form id="contactForm">
+              <input name="name" placeholder="Your name" required>
+              <input name="email" placeholder="Your email" type="email" required>
+              <textarea name="message" rows="6" placeholder="Write your message..." required></textarea>
+              <button type="submit">Send message (demo)</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-6 reveal">
+          <div class="card">
+            <h2 style="font-family:Orbitron;color:var(--neon);margin-bottom:12px">Follow</h2>
+            <p class="muted">Find me on:</p>
+            <div style="display:flex;gap:12px;margin-top:12px">
+              <a class="social-btn" href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
+                <i class="fab fa-facebook-f"></i>
+                <span class="label">Facebook</span>
+              </a>
+              <a class="social-btn" href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">
+                <i class="fab fa-youtube"></i>
+                <span class="label">YouTube</span>
+              </a>
+              <a class="social-btn" href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub">
+                <i class="fab fa-github"></i>
+                <span class="label">GitHub</span>
+              </a>
+            </div>
+
+            <div style="margin-top:18px" class="muted">Or reach out via email for consultancy & bug bounties.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="muted">© <span id="year"></span> menhoudj — the ethical hacker — crafted with neon & coffee</div>
+    </footer>
+
+  </main>
+
+  <!-- Floating social dock -->
+  <div class="social-dock" role="navigation" aria-label="Social links">
+    <a class="social-btn" href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i><span class="label">Facebook</span></a>
+    <a class="social-btn" href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i><span class="label">YouTube</span></a>
+    <a class="social-btn" href="https://github.com" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i><span class="label">GitHub</span></a>
+  </div>
+
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* BACKGROUND CANVAS (particles + matrix-like streaks) */
+    (() => {
+      const c = document.getElementById('bgCanvas');
+      const ctx = c.getContext('2d');
+      let W = c.width = innerWidth;
+      let H = c.height = innerHeight;
+      const particles = [];
+      const PCOUNT = Math.floor((W*H)/90000); // adaptive
+
+      const rand = (a,b)=>Math.random()*(b-a)+a;
+
+      function Particle(){
+        this.x = rand(0,W);
+        this.y = rand(-H,0);
+        this.vx = rand(-0.2,0.2);
+        this.vy = rand(0.35,1.2);
+        this.size = rand(0.6,1.8);
+        this.alpha = rand(0.06,0.18);
+        this.hue = 150 + Math.random()*120;
+      }
+
+      function initParticles(){
+        particles.length = 0;
+        for(let i=0;i<PCOUNT;i++) particles.push(new Particle());
+      }
+
+      function resize(){
+        W = c.width = innerWidth; H = c.height = innerHeight;
+        initParticles();
+      }
+      window.addEventListener('resize', resize);
+
+      function loop(){
+        ctx.clearRect(0,0,W,H);
+        // subtle gradient
+        const g = ctx.createLinearGradient(0,0,W,H);
+        g.addColorStop(0, 'rgba(0,0,0,0.04)');
+        g.addColorStop(1, 'rgba(0,0,0,0.06)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,W,H);
+
+        // draw streaks (matrix-like)
+        for(let i=0;i<Math.max(6, Math.floor(W/120)); i++){
+          const x = (i/W)*W +  rand(-40,40);
+          ctx.fillStyle = 'rgba(0,255,153,0.02)';
+          ctx.fillRect((i*80)%W, ( (i*170) % H), 2, H);
+        }
+
+        // particles
+        for(let p of particles){
+          p.x += p.vx;
+          p.y += p.vy;
+          if(p.y > H + 20){ p.y = rand(-60, -10); p.x = rand(0,W) }
+          ctx.beginPath();
+          ctx.fillStyle = `hsla(${p.hue},80%,60%,${p.alpha})`;
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      initParticles();
+      loop();
+    })();
+
+    /* Reveal on scroll */
+    (function(){
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e=>{
+          if(e.isIntersecting) e.target.classList.add('visible');
+        });
+      },{threshold:0.18});
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    })();
+
+    /* Animate skill bars */
+    (function(){
+      const bars = document.querySelectorAll('.bar > i');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e=>{
+          if(e.isIntersecting){
+            const el = e.target;
+            const p = el.dataset.p || 70;
+            el.style.width = p + '%';
+            obs.unobserve(el);
+          }
+        });
+      },{threshold:0.28});
+      bars.forEach(b => obs.observe(b));
+    })();
+
+    /* Contact form - demo only */
+    document.getElementById('contactForm').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = e.target.name.value || 'anon';
+      alert(`Thanks ${name}! Message queued locally (demo).`);
+      e.target.reset();
+    });
+
+    /* Toggle small visual FX (user toggle) */
+    (function(){
+      const btn = document.getElementById('toggleTheme');
+      let reduced = false;
+      btn.addEventListener('click', ()=>{
+        reduced = !reduced;
+        if(reduced){
+          document.documentElement.style.setProperty('--neon', '#66ffcc');
+          document.documentElement.style.setProperty('--neon-2', '#66e0ff');
+          document.documentElement.style.setProperty('--accent', '#ff66cc');
+          btn.textContent = 'FX: ON';
+        } else {
+          document.documentElement.style.setProperty('--neon', '#00ff99');
+          document.documentElement.style.setProperty('--neon-2', '#6cf0ff');
+          document.documentElement.style.setProperty('--accent', '#ff3cf0');
+          btn.textContent = 'Toggle FX';
+        }
+      });
+    })();
+
+    /* Small interactive tilt for cube when moving mouse */
+    (function(){
+      const cube = document.getElementById('cube');
+      let w = cube.clientWidth, h = cube.clientHeight;
+      document.addEventListener('mousemove', (e)=>{
+        const rect = cube.getBoundingClientRect();
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top + rect.height/2;
+        const dx = (e.clientX - cx) / rect.width;
+        const dy = (e.clientY - cy) / rect.height;
+        cube.style.transform = `rotateX(${ -12 + (dy*12)}deg) rotateY(${ (dx*30)}deg)`;
+      });
+      window.addEventListener('resize', ()=>{ /* no-op; keeps responsive */ });
+    })();
+
+    /* Accessibility: keyboard focus for social dock labels */
+    (function(){
+      document.querySelectorAll('.social-btn').forEach(btn=>{
+        btn.addEventListener('focus', ()=> btn.classList.add('focused'));
+        btn.addEventListener('blur', ()=> btn.classList.remove('focused'));
+      });
+    })();
+  </script>
+</body>
+</html>
